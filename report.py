@@ -3,8 +3,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from analyzer import load_dataframe
+from data_manager import DATA_DIR, atomic_write
+from pathlib import Path
 
-GRAPHS_DIR = "graphs"
+GRAPHS_DIR = str(Path(DATA_DIR).parent / "graphs")
 
 
 def ensure_graphs_directory():
@@ -21,7 +23,7 @@ def generate_category_graph():
     category_total = df.groupby("category")["amount"].sum().sort_values(ascending=True)
 
     plt.figure(figsize=(10, 6))
-    category_total.plot(kind="barh", color="steelblue")
+    category_total.astype(float).plot(kind="barh", color="steelblue")
     plt.title("Expense by Category", fontsize=14)
     plt.xlabel("Amount")
     plt.ylabel("Category")
@@ -47,7 +49,7 @@ def generate_monthly_graph():
 
     plt.figure(figsize=(10, 6))
     months = [str(m) for m in monthly_total.index]
-    plt.bar(months, monthly_total.values, color="coral")
+    plt.bar(months, [float(value) for value in monthly_total.values], color="coral")
     plt.title("Monthly Expense", fontsize=14)
     plt.xlabel("Month")
     plt.ylabel("Amount")
@@ -61,7 +63,7 @@ def generate_monthly_graph():
     print(f"Monthly graph saved to {filepath}")
 
 
-REPORTS_DIR = "reports"
+REPORTS_DIR = str(Path(DATA_DIR).parent / "reports")
 
 
 def ensure_reports_directory():
@@ -123,6 +125,5 @@ def generate_summary_report():
 
     ensure_reports_directory()
     filepath = os.path.join(REPORTS_DIR, "expense_report.txt")
-    with open(filepath, "w") as f:
-        f.write(report_text)
+    atomic_write(filepath, report_text)
     print(f"\nReport saved to {filepath}")
