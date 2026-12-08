@@ -1,95 +1,83 @@
 # Personal Expense Analyzer
 
-A Python-based command-line application for recording and analyzing personal expenses.
+A Python command-line application for recording expenses, understanding spending patterns and generating charts and summary reports.
+
+## The problem
+
+Individual purchases are easy to record but harder to interpret over time. A list of transactions does not immediately show which categories dominate spending, which payment methods are used most or how monthly totals change.
+
+This project connects entry, persistent storage and analysis in one local workflow.
 
 ## Features
 
-- Add, view, and delete expenses
-- Calculate total and average expenses
-- Category-wise expense analysis
-- Payment method analysis
-- Highest expense detection
-- Monthly expense analysis
-- Category-wise and monthly expense graphs
-- Text-based expense summary report
-- CSV-based persistent storage
-- Input validation and error handling
+- Add, view and delete expenses.
+- Record date, category, description, amount and payment method.
+- Calculate total and average spending and identify the highest expense.
+- Summarise spending by category, payment method and month.
+- Generate category and monthly charts.
+- Export a text summary report.
+- Persist records in CSV and validate interactive input.
 
-## Tech Stack
+## Tech stack
 
-- Python
-- Pandas
-- Matplotlib
-- CSV
+| Technology | Responsibility |
+| --- | --- |
+| Python | CLI, application logic and validation |
+| Pandas | Tabular analysis |
+| Matplotlib | Expense charts |
+| CSV | Local persistent storage |
 
-## Project Structure
+## Run locally
 
-```
-personal-expense-analyzer/
-├── main.py
-├── expense.py
-├── expense_manager.py
-├── analyzer.py
-├── report.py
-├── data_manager.py
-├── validation.py
-├── requirements.txt
-├── README.md
-├── data/
-│   └── expenses.csv
-├── graphs/
-└── reports/
-```
+Use Python 3 and run commands from the repository root:
 
-## Installation
-
-1. Clone the repository:
-```bash
+```sh
 git clone https://github.com/Uday-deshmukh1/personal-expense-analyzer.git
 cd personal-expense-analyzer
+python -m venv .venv
 ```
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+Activate the environment with `.venv\Scripts\activate` on Windows Command Prompt, `.\.venv\Scripts\Activate.ps1` in PowerShell, or `source .venv/bin/activate` on macOS/Linux.
 
-## How to Run
-
-```bash
+```sh
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-## Example Usage
+The repository includes an expense CSV. Review its contents before using the application for your own records.
 
-```
-========================================
-       PERSONAL EXPENSE ANALYZER
-========================================
-1.  Add Expense
-2.  View Expenses
-...
-Enter your choice: 1
+## Example workflow
 
---- Add New Expense ---
-Enter date (YYYY-MM-DD): 2026-09-15
-Categories: Food, Travel, Shopping, Education, Entertainment, Health, Bills, Other
-Enter category: Food
-Enter description: Lunch
-Enter amount: 250
-Payment methods: UPI, Cash, Card, Net Banking, Wallet
-Enter payment method: UPI
+1. Choose **Add Expense** and enter a date, category, description, amount and payment method.
+2. Use **View Expenses** to inspect stored records.
+3. Compare **Category Analysis** and **Monthly Analysis**.
+4. Choose **Generate Graphs** or **Generate Report** to produce local outputs.
 
-Expense #1 added successfully.
-```
+## Architecture and repository guide
 
-## Future Improvements
+`main.py → expense_manager.py → validation / expense model / CSV storage`
 
-- Export expenses to Excel
-- Budget limit alerts
-- Recurring expense support
-- Category-wise budget tracking
+Analysis and report modules read the stored records to produce summaries and visualisations.
 
-## Author
+| Path | Responsibility |
+| --- | --- |
+| [main.py](main.py) | Interactive menu |
+| [expense.py](expense.py) | Expense representation |
+| [expense_manager.py](expense_manager.py) | Add, view and delete workflows |
+| [data_manager.py](data_manager.py) | CSV access and record IDs |
+| [validation.py](validation.py) | Input checks |
+| [analyzer.py](analyzer.py) | Spending calculations |
+| [report.py](report.py) | Chart and report generation |
+| [data/](data/) | Expense records |
+| [graphs/](graphs/) | Generated chart directory |
+| [reports/](reports/) | Generated report directory |
 
-Uday Deshmukh
+## Engineering decisions
+
+CSV keeps the application inspectable and easy to run without a database server. Separate modules keep persistence, validation and analysis independent of menu presentation. The tradeoff is that file-based updates are intended for local, single-user use; concurrent editing and account-level access control are not implemented.
+
+## Next improvements
+
+- Add tests for malformed CSV records, empty datasets and month boundaries.
+- Add budgets, recurring expenses and spreadsheet export.
+- Consider SQLite if transactional updates or richer queries are needed.
