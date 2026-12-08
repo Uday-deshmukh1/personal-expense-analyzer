@@ -75,3 +75,9 @@ Thumbs.db
 graphs/*.png
 graphs/*.jpg
 reports/*.txt
+
+# Runtime persistence and virtual environments
+.venv/
+data/budgets.json
+*.lock
+.expense-*.tmp

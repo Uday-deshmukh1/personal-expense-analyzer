@@ -7,11 +7,13 @@ def add_expense():
     try:
         print("\n--- Add New Expense ---")
         date, category, description, amount, payment_method = get_validated_expense_input()
-        expense_id = get_next_id()
+        expense_id = None
 
         new_expense = Expense(expense_id, date, category, description, amount, payment_method)
-        save_expense(new_expense.to_dict())
+        expense_id = save_expense(new_expense.to_dict())
         print(f"\nExpense #{expense_id} added successfully.")
+    except EOFError:
+        raise
     except Exception as e:
         print(f"Error adding expense: {e}")
 
@@ -29,6 +31,8 @@ def view_expenses():
         for exp in expenses:
             print(f"{exp['expense_id']:<5} {exp['date']:<12} {exp['category']:<15} "
                   f"{exp['description']:<20} {exp['amount']:<10.2f} {exp['payment_method']:<12}")
+    except EOFError:
+        raise
     except Exception as e:
         print(f"Error loading expenses: {e}")
 
@@ -50,5 +54,7 @@ def delete_expense():
             print(f"Expense #{expense_id} not found.")
     except ValueError:
         print("Invalid ID. Please enter a number.")
+    except EOFError:
+        raise
     except Exception as e:
         print(f"Error deleting expense: {e}")
