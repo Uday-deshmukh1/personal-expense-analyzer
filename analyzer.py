@@ -1,13 +1,10 @@
 import pandas as pd
-from data_manager import CSV_FILE, ensure_csv_file
+from data_manager import COLUMNS, load_all_expenses
 
 
 def load_dataframe():
-    ensure_csv_file()
-    df = pd.read_csv(CSV_FILE)
-    df = df[df["expense_id"] != ""]
-    df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
-    return df
+    return pd.DataFrame(load_all_expenses(), columns=COLUMNS)
+
 
 
 def get_total_expense():

@@ -16,7 +16,9 @@ This project connects entry, persistent storage and analysis in one local workfl
 - Summarise spending by category, payment method and month.
 - Generate category and monthly charts.
 - Export a text summary report.
-- Persist records in CSV and validate interactive input.
+- Persist validated records with atomic CSV replacement and a single-writer lock.
+- Use decimal arithmetic for money and reject non-finite or over-precision amounts.
+- Set monthly budgets, inspect remaining balances and export spreadsheet-safe CSV.
 
 ## Tech stack
 
@@ -76,8 +78,28 @@ Analysis and report modules read the stored records to produce summaries and vis
 
 CSV keeps the application inspectable and easy to run without a database server. Separate modules keep persistence, validation and analysis independent of menu presentation. The tradeoff is that file-based updates are intended for local, single-user use; concurrent editing and account-level access control are not implemented.
 
-## Next improvements
+## Budgets and exports
 
-- Add tests for malformed CSV records, empty datasets and month boundaries.
-- Add budgets, recurring expenses and spreadsheet export.
-- Consider SQLite if transactional updates or richer queries are needed.
+Choose **13** to set or view a monthly budget (`YYYY-MM`) and **14** to export CSV. Exports neutralise spreadsheet formula prefixes and refuse to overwrite an existing file or the working database.
+
+Data paths are anchored to the application directory, so launching from another working directory does not create a different database. Set `EXPENSE_DATA_DIR` to use an isolated data directory. Graphs and reports are created next to that data directory. Budget settings are stored in `budgets.json` inside it.
+
+A failed save leaves the previous CSV intact. Invalid CSV records are reported with a row number and never silently discarded. Keep a backup before manually editing records. If a process is forcibly terminated while writing, a `.lock` file may remain: remove it only after confirming that no expense process is running.
+
+## Automated verification
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The regression suite covers a real CLI add/restart/read workflow, EOF handling, UPI input, decimal totals, invalid dates and amounts, duplicate IDs, malformed records, failed writes, competing writers, monthly boundaries, formula-safe exports and generated chart/report files. The suite passed locally on the implementation checkout. GitHub Actions runs it on Windows and Linux with Python 3.11 and 3.12.
+
+## Design tradeoffs
+
+This is a local CLI, not a multi-user accounting service. CSV remains the inspectable storage format; a single-writer lock prevents overlapping writes rather than queueing them. Monthly budgets are total-spending limits, not per-category budgets. Charts convert decimal values to floating point only for plotting.
+
+## Further development
+
+- Recurring expenses and per-category budgets.
+- A transaction-based SQLite backend if multi-record workflows grow.
+- Optional desktop or web presentation over the tested core.

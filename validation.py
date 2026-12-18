@@ -1,10 +1,14 @@
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
+import re
 
 VALID_CATEGORIES = ["Food", "Travel", "Shopping", "Education", "Entertainment", "Health", "Bills", "Other"]
 VALID_PAYMENT_METHODS = ["UPI", "Cash", "Card", "Net Banking", "Wallet"]
 
 
 def validate_date(date_string):
+    if not isinstance(date_string, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", date_string):
+        return False
     try:
         datetime.strptime(date_string, "%Y-%m-%d")
         return True
@@ -14,12 +18,18 @@ def validate_date(date_string):
 
 def validate_amount(amount_string):
     try:
-        amount = float(amount_string)
-        if amount <= 0:
-            return False, "Amount must be greater than zero."
-        return True, amount
-    except ValueError:
+        amount = Decimal(str(amount_string))
+        if not amount.is_finite() or amount <= 0 or amount > Decimal("1000000000000"):
+            return False, "Amount must be finite, positive and at most 1,000,000,000,000."
+        if amount != amount.quantize(Decimal("0.01")):
+            return False, "Use at most two decimal places."
+        return True, amount.quantize(Decimal("0.01"))
+    except (InvalidOperation, ValueError, TypeError):
         return False, "Invalid amount. Please enter a number."
+
+
+def canonical_choice(value, choices):
+    return next((choice for choice in choices if choice.casefold() == value.strip().casefold()), value.strip())
 
 
 def validate_category(category):
@@ -47,7 +57,7 @@ def get_validated_expense_input():
 
     while True:
         print(f"Categories: {', '.join(VALID_CATEGORIES)}")
-        category = input("Enter category: ").strip().title()
+        category = canonical_choice(input("Enter category: "), VALID_CATEGORIES)
         if not category:
             print("Category cannot be empty.")
             continue
@@ -58,8 +68,8 @@ def get_validated_expense_input():
 
     while True:
         description = input("Enter description: ").strip()
-        if not description:
-            print("Description cannot be empty.")
+        if not description or len(description) > 500:
+            print("Description must contain 1 to 500 characters.")
             continue
         break
 
@@ -77,7 +87,7 @@ def get_validated_expense_input():
 
     while True:
         print(f"Payment methods: {', '.join(VALID_PAYMENT_METHODS)}")
-        payment_method = input("Enter payment method: ").strip().title()
+        payment_method = canonical_choice(input("Enter payment method: "), VALID_PAYMENT_METHODS)
         if not payment_method:
             print("Payment method cannot be empty.")
             continue

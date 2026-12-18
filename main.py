@@ -1,4 +1,5 @@
 import sys
+from budgets import manage_budget, export_csv
 
 from expense_manager import add_expense, view_expenses, delete_expense
 from analyzer import (
@@ -28,6 +29,8 @@ def print_menu():
     print("10. Generate Graphs")
     print("11. Generate Report")
     print("12. Exit")
+    print("13. Monthly Budget")
+    print("14. Export CSV")
     print("=" * 42)
 
 
@@ -60,12 +63,17 @@ def main():
                 generate_monthly_graph()
             elif choice == "11":
                 generate_summary_report()
+            elif choice == "13":
+                manage_budget()
+            elif choice == "14":
+                path = input("Export filename: ").strip()
+                print(f"Export saved to {export_csv(path)}")
             elif choice == "12":
                 print("Goodbye!")
                 sys.exit()
             else:
-                print("Invalid choice. Please enter a number between 1 and 12.")
-        except KeyboardInterrupt:
+                print("Invalid choice. Please enter a number between 1 and 14.")
+        except (KeyboardInterrupt, EOFError):
             print("\nGoodbye!")
             sys.exit()
         except Exception as e:
